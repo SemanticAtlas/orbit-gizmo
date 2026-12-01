@@ -1,0 +1,6 @@
+# Orbit Gizmo
+
+> Framework-independent 3D orbit navigation widget.
+
+- [README](README.md)
+- [API and integration](docs/API.md)

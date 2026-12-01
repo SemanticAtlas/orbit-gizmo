@@ -1,0 +1,79 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { OrbitGizmo, type Orientation } from '../src/index.js';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  document.body.replaceChildren();
+});
+
+describe('OrbitGizmo', () => {
+  function make() {
+    vi.useFakeTimers();
+    const context = new Proxy({} as CanvasRenderingContext2D, { get: () => vi.fn(), set: () => true });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context);
+    const host = document.createElement('div');
+    document.body.append(host);
+    let orientation: Orientation = { yaw: 0, pitch: 0 };
+    const setOrientation = vi.fn((value: Orientation, _options: { animate: boolean }) => { orientation = value; });
+    const home = vi.fn();
+    const widget = new OrbitGizmo(host, { getOrientation: () => orientation, setOrientation, home });
+    const canvas = host.querySelector('canvas')!;
+    vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 220 } as DOMRect);
+    canvas.setPointerCapture = vi.fn();
+    return { widget, canvas, host, setOrientation, home, set: (value: Orientation) => { orientation = value; } };
+  }
+
+  it('responds to a face, an edge, a corner, compass and rotation controls', () => {
+    const { widget, canvas, setOrientation, set } = make();
+    const click = (x: number, y: number) => { canvas.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y })); };
+    click(100, 54);
+    expect(setOrientation).toHaveBeenLastCalledWith({ yaw: 0, pitch: Math.PI / 4 }, { animate: true });
+    set({ yaw: 0, pitch: 0 });
+    click(134, 54);
+    expect(setOrientation.mock.lastCall![0].yaw).toBeCloseTo(Math.PI / 4);
+    expect(setOrientation.mock.lastCall![0].pitch).toBeCloseTo(Math.atan(1 / Math.sqrt(2)));
+    set({ yaw: 0, pitch: 0 });
+    click(172, 180);
+    expect(setOrientation.mock.lastCall![0].yaw).toBeCloseTo(Math.PI / 2);
+    set({ yaw: 0, pitch: 0 });
+    click(180, 80);
+    expect(setOrientation.mock.lastCall![0].yaw).toBeCloseTo(Math.PI / 4);
+    widget.dispose();
+  });
+
+  it('orbits while dragging, suppresses the subsequent click, and supports keyboard and home', () => {
+    const { widget, canvas, host, setOrientation, home, set } = make();
+    const pointer = (type: string, x: number, y: number) => {
+      canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, clientX: x, clientY: y }));
+    };
+    pointer('pointerdown', 100, 88);
+    pointer('pointermove', 120, 98);
+    expect(setOrientation.mock.lastCall![0]).toEqual({ yaw: -0.16, pitch: 0.08 });
+    expect(setOrientation.mock.lastCall![1]).toEqual({ animate: false });
+    pointer('pointerup', 120, 98);
+    const count = setOrientation.mock.calls.length;
+    canvas.dispatchEvent(new MouseEvent('click', { clientX: 120, clientY: 98 }));
+    expect(setOrientation).toHaveBeenCalledTimes(count);
+    set({ yaw: 0, pitch: 0 });
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true }));
+    expect(setOrientation.mock.lastCall![0].yaw).toBeCloseTo(Math.PI / 4);
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', cancelable: true }));
+    host.querySelector('button')!.click();
+    expect(home).toHaveBeenCalledTimes(2);
+    widget.dispose();
+    expect(host.querySelector('canvas')).toBeNull();
+    const afterDispose = setOrientation.mock.calls.length;
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', cancelable: true }));
+    expect(setOrientation).toHaveBeenCalledTimes(afterDispose);
+    vi.advanceTimersByTime(1000);
+    expect(host.childElementCount).toBe(0);
+  });
+
+  it('rejects invalid orientation from the host', () => {
+    const host = document.createElement('div');
+    expect(() => new OrbitGizmo(host, { getOrientation: () => ({ yaw: NaN, pitch: 0 }), setOrientation: vi.fn(), home: vi.fn() })).toThrow(RangeError);
+    expect(host.childElementCount).toBe(0);
+  });
+});

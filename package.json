@@ -1,0 +1,31 @@
+{
+  "name": "@semanticatlas/orbit-gizmo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A framework-independent, accessible 3D orbit navigation widget.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Sébastien Celles",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/s-celles/orbit-gizmo.git"
+  },
+  "engines": { "node": ">=22.12" },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./style.css": "./style.css"
+  },
+  "files": ["dist", "style.css", "LICENSE", "README.md", "CHANGELOG.md", "docs"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "docs": "node scripts/build-docs.mjs"
+  },
+  "devDependencies": {
+    "happy-dom": "21.0.4",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,9 @@
+# Changelog
+
+All notable changes are documented here following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project follows semantic versioning.
+
+## [Unreleased]
+
+### Added
+
+- Framework-independent orbit widget with a clickable cube, compass and rotation arrows, drag-to-orbit, home action, keyboard support, theming and localized labels.
