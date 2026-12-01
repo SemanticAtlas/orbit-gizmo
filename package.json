@@ -8,7 +8,7 @@
   "author": "Sébastien Celles",
   "repository": {
     "type": "git",
-    "url": "https://github.com/s-celles/orbit-gizmo.git"
+    "url": "https://github.com/SemanticAtlas/orbit-gizmo.git"
   },
   "engines": { "node": ">=22.12" },
   "exports": {
