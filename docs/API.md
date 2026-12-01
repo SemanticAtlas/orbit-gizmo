@@ -18,6 +18,8 @@ The widget only changes orientation. The host retains its own target, distance, 
 
 Click a visible face, edge or corner to look along its normal or bisector. Drag the cube to orbit; click the curved arrows to turn by 45° or a compass letter to select a horizontal axis. Focus the cube and use the arrow keys to turn, or Home to call `home()`. The home button is also keyboard accessible.
 
+Set `variant` to `cube` (default), `axes` or `sphere`. On axes and sphere, click an axis marker (+X/−X, +Y/−Y, +Z/−Z) to look along that direction, or drag inside the widget to orbit. If markers overlap, the frontmost one is selected. Compass, arrows, keyboard and home work in every variant.
+
 Set `options.labels` to override the accessible instructions, home and rotation labels, and the six face names. The compass letters are N/E/S/W. The widget requires a 2D canvas; the host is responsible for a fallback if one is unavailable.
 
 ## Appearance

@@ -1,4 +1,4 @@
-import { compassPoints, cubeGeometry, hitCompass, hitCube, hitRotation, MAX_PITCH, orientTo, type Hit, type Orientation } from './geometry.js';
+import { axisMarkers, compassPoints, cubeGeometry, hitAxis, hitCompass, hitCube, hitRotation, MAX_PITCH, orientTo, type Hit, type Orientation, type Point } from './geometry.js';
 
 export type { Orientation } from './geometry.js';
 
@@ -21,6 +21,7 @@ export interface OrbitGizmoOptions {
   setOrientation(orientation: Orientation, options: { animate: boolean }): void;
   home(): void;
   labels?: Partial<GizmoLabels>;
+  variant?: 'cube' | 'axes' | 'sphere';
 }
 
 const LABELS: GizmoLabels = {
@@ -50,8 +51,12 @@ export class OrbitGizmo {
     const doc = container.ownerDocument;
     const win = doc.defaultView;
     if (!win) throw new Error('OrbitGizmo requires a document with a window');
+    if (options.variant && !['cube', 'axes', 'sphere'].includes(options.variant)) throw new RangeError('Unknown orbit gizmo variant');
     this.win = win;
-    this.labels = { ...LABELS, ...options.labels };
+    const help = options.variant && options.variant !== 'cube'
+      ? 'Drag to orbit or click an axis marker, compass or curved arrows. Arrow keys rotate; Home restores the initial view. Compass directions describe scene axes, not geography.'
+      : LABELS.help;
+    this.labels = { ...LABELS, help, ...options.labels };
     this.orientation();
     this.root = doc.createElement('div');
     this.root.className = 'orbit-gizmo';
@@ -75,7 +80,7 @@ export class OrbitGizmo {
     this.listen(this.canvas, 'pointerdown', (event) => {
       this.suppressClick = false;
       const point = this.eventPoint(event);
-      if (this.drag || event.button !== 0 || !point || !hitCube(cubeGeometry(this.orientation()), [point[0] - 20, point[1] - 8])) return;
+      if (this.drag || event.button !== 0 || !point || !this.canDrag(point)) return;
       this.drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, moved: false };
       this.canvas.setPointerCapture(event.pointerId);
     });
@@ -115,7 +120,7 @@ export class OrbitGizmo {
       if (!point) return;
       const current = this.orientation();
       const compass = hitCompass(current.yaw, point);
-      const hit = hitCube(cubeGeometry(current), [point[0] - 20, point[1] - 8]);
+      const hit = this.hit(current, point);
       const turn = hitRotation(point);
       if (compass) this.options.setOrientation(orientTo(current, compass.direction), { animate: true });
       else if (hit) this.options.setOrientation(orientTo(current, hit.direction), { animate: true });
@@ -169,6 +174,18 @@ export class OrbitGizmo {
     return [(event.clientX - rect.left) * 200 / rect.width, (event.clientY - rect.top) * 220 / rect.height];
   }
 
+  private hit(camera: Orientation, point: Point): Hit | null {
+    return this.options.variant && this.options.variant !== 'cube'
+      ? hitAxis(axisMarkers(camera), point)
+      : hitCube(cubeGeometry(camera), [point[0] - 20, point[1] - 8]);
+  }
+
+  private canDrag(point: Point): boolean {
+    return this.options.variant && this.options.variant !== 'cube'
+      ? Math.hypot(point[0] - 100, point[1] - 88) <= 68
+      : !!this.hit(this.orientation(), point);
+  }
+
   private goHome(): void {
     this.options.home();
     this.refreshFor(450);
@@ -213,7 +230,7 @@ export class OrbitGizmo {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, 200, 220);
     const geometry = cubeGeometry(camera);
-    const hit = this.pointer ? hitCube(geometry, [this.pointer[0] - 20, this.pointer[1] - 8]) : null;
+    const hit = this.pointer ? this.hit(camera, this.pointer) : null;
     const compass = this.pointer ? hitCompass(camera.yaw, this.pointer) : null;
     const rotation = !hit && !compass && this.pointer ? hitRotation(this.pointer) : null;
     this.canvas.title = compass ? compass.name : hit ? this.hitLabel(hit) : rotation ? (rotation < 0 ? this.labels.rotateLeft : this.labels.rotateRight) : this.labels.help;
@@ -246,6 +263,63 @@ export class OrbitGizmo {
       if (direction < 0) { ctx.moveTo(29, 110); ctx.bezierCurveTo(3, 99, 3, 57, 29, 43); ctx.lineTo(19, 44); ctx.moveTo(29, 43); ctx.lineTo(24, 53); }
       else { ctx.moveTo(171, 43); ctx.bezierCurveTo(197, 57, 197, 99, 171, 110); ctx.lineTo(181, 108); ctx.moveTo(171, 110); ctx.lineTo(176, 100); }
       ctx.stroke();
+    }
+    if (this.options.variant && this.options.variant !== 'cube') {
+      const markers = axisMarkers(camera);
+      if (this.options.variant === 'sphere') {
+        ctx.beginPath();
+        ctx.arc(100, 88, 59, 0, 2 * Math.PI);
+        ctx.fillStyle = background || 'rgba(161, 169, 190, 0.18)';
+        ctx.fill();
+        ctx.strokeStyle = style.color;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        const x = markers.find((marker) => marker.id === 'right')!.point;
+        const y = markers.find((marker) => marker.id === 'top')!.point;
+        const z = markers.find((marker) => marker.id === 'front')!.point;
+        for (const [a, b] of [[x, y], [y, z], [z, x]] as [Point, Point][]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 64; i++) {
+            const angle = i * Math.PI / 32;
+            const px = 100 + (a[0] - 100) * Math.cos(angle) + (b[0] - 100) * Math.sin(angle);
+            const py = 88 + (a[1] - 88) * Math.cos(angle) + (b[1] - 88) * Math.sin(angle);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      }
+      if (this.options.variant === 'axes') {
+        for (const marker of markers) {
+          ctx.beginPath();
+          ctx.moveTo(100, 88);
+          ctx.lineTo(...marker.point);
+          ctx.strokeStyle = style.color;
+          ctx.lineWidth = marker.depth > 0 ? 1 : 2;
+          ctx.stroke();
+        }
+      }
+      for (const marker of markers) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.arc(...marker.point, hit?.id === marker.id ? 12 : 10, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(...marker.point, hit?.id === marker.id ? 12 : 10, 0, 2 * Math.PI);
+        ctx.fillStyle = hit?.id === marker.id ? hover : marker.direction[0] ? faces.x : marker.direction[1] ? faces.y : faces.z;
+        ctx.fill();
+        ctx.strokeStyle = style.color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = style.color;
+        ctx.font = 'bold 9px sans-serif';
+        const [x, y, z] = marker.direction;
+        const label = x ? `${x > 0 ? '+' : '-'}X` : y ? `${y > 0 ? '+' : '-'}Y` : `${z > 0 ? '+' : '-'}Z`;
+        ctx.fillText(label, ...marker.point);
+      }
+      return;
     }
     ctx.save();
     ctx.translate(20, 8);

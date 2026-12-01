@@ -24,17 +24,21 @@
 <body>
   <main>
     <h1>Orbit Gizmo</h1>
-    <p>Drag to orbit. Click a face, edge, corner, compass or arrow to change direction.</p>
+    <p>Drag to orbit. Click the widget, compass or arrow to change direction.</p>
     <div class="panel" id="widget"></div>
-    <footer>Orientation widget · <span id="theme"></span> theme</footer>
+    <footer><span id="variant"></span> widget · <span id="theme"></span> theme</footer>
   </main>
   <script type="module">
     import { OrbitGizmo } from '../dist/index.js';
-    const dark = new URLSearchParams(location.search).get('theme') === 'dark';
+    const params = new URLSearchParams(location.search);
+    const dark = params.get('theme') === 'dark';
+    const variant = ['cube', 'axes', 'sphere'].includes(params.get('variant')) ? params.get('variant') : 'cube';
     document.documentElement.classList.toggle('dark', dark);
     document.querySelector('#theme').textContent = dark ? 'Dark' : 'Light';
+    document.querySelector('#variant').textContent = variant;
     let orientation = { yaw: 0.65, pitch: 0.5 };
     const gizmo = new OrbitGizmo(document.querySelector('#widget'), {
+      variant,
       getOrientation: () => orientation,
       setOrientation: value => { orientation = value; gizmo.refresh(); },
       home: () => { orientation = { yaw: 0.65, pitch: 0.5 }; gizmo.refresh(); },

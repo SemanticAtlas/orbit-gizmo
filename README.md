@@ -8,9 +8,15 @@ A framework-independent 3D orbit navigation widget. It uses a canvas for an inte
 
 These are captures of the [interactive example](examples/index.html). Run `npm run build` first, then serve the repository directory over HTTP and open `examples/` (append `?theme=dark` for the dark theme).
 
-## Other widgets
+## Navigation variants
 
-Alternative navigation widgets have been discussed, but are not implemented yet. The screenshots above show the same cube widget in two themes, not different widgets.
+Choose `variant: 'cube'` (default), `'axes'` or `'sphere'`. The axes and sphere have clickable axis markers, and all variants support dragging, compass, rotation arrows, keyboard and home.
+
+| Axes | Sphere |
+| --- | --- |
+| ![Axes orientation widget](docs/screenshots/axes.png) | ![Sphere orientation widget](docs/screenshots/sphere.png) |
+
+Try `examples/?variant=axes` or `examples/?variant=sphere`.
 
 ```ts
 import { OrbitGizmo } from '@semanticatlas/orbit-gizmo';

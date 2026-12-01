@@ -10,6 +10,31 @@ export type Cardinal = 'N' | 'E' | 'S' | 'W';
 export interface CompassPoint { name: Cardinal; point: Point; direction: Vector }
 export const MAX_PITCH = 89 * Math.PI / 180;
 
+export interface AxisMarker extends Hit { point: Point; depth: number }
+
+export function axisMarkers(camera: Orientation): AxisMarker[] {
+  const { yaw, pitch } = camera;
+  const s = Math.sin(yaw), c = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+  const right: Vector = [c, 0, -s], up: Vector = [-s * sp, cp, -c * sp], forward: Vector = [-s * cp, -sp, -c * cp];
+  const dot = (a: Vector, b: Vector): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const axes: [string, Vector][] = [
+    ['right', [1, 0, 0]], ['left', [-1, 0, 0]], ['top', [0, 1, 0]],
+    ['bottom', [0, -1, 0]], ['front', [0, 0, 1]], ['back', [0, 0, -1]],
+  ];
+  return axes.map(([id, direction]): AxisMarker => ({
+    kind: 'face', id, direction,
+    point: [100 + 55 * dot(direction, right), 88 - 55 * dot(direction, up)],
+    depth: dot(direction, forward),
+  })).sort((a, b) => b.depth - a.depth);
+}
+
+export function hitAxis(markers: AxisMarker[], point: Point): AxisMarker | null {
+  const hits = markers.map((item) => ({ item, distance: Math.hypot(point[0] - item.point[0], point[1] - item.point[1]) }))
+    .filter(({ distance }) => distance <= 12)
+    .sort((a, b) => a.item.depth - b.item.depth || a.distance - b.distance);
+  return hits[0]?.item ?? null;
+}
+
 export function compassPoints(yaw: number): CompassPoint[] {
   const directions: [Cardinal, Vector][] = [
     ['N', [0, 0, 1]], ['E', [1, 0, 0]], ['S', [0, 0, -1]], ['W', [-1, 0, 0]],
