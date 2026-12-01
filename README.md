@@ -8,6 +8,10 @@ A framework-independent 3D orbit navigation widget. It uses a canvas for an inte
 
 These are captures of the [interactive example](examples/index.html). Run `npm run build` first, then serve the repository directory over HTTP and open `examples/` (append `?theme=dark` for the dark theme).
 
+## Other widgets
+
+Alternative navigation widgets have been discussed, but are not implemented yet. The screenshots above show the same cube widget in two themes, not different widgets.
+
 ```ts
 import { OrbitGizmo } from '@semanticatlas/orbit-gizmo';
 import '@semanticatlas/orbit-gizmo/style.css';

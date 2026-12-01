@@ -11,5 +11,6 @@ All notable changes are documented here following [Keep a Changelog](https://kee
 
 ### Changed
 
+- Clarify that alternative widgets are ideas and that the screenshots show the cube in two themes.
 - Update the repository address after the transfer to the SemanticAtlas organization.
 - Give the cube's face pairs subtle pastel colours, configurable per axis or uniformly.
