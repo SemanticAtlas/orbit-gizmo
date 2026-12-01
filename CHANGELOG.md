@@ -7,3 +7,8 @@ All notable changes are documented here following [Keep a Changelog](https://kee
 ### Added
 
 - Framework-independent orbit widget with a clickable cube, compass and rotation arrows, drag-to-orbit, home action, keyboard support, theming and localized labels.
+- Interactive example and light/dark screenshots.
+
+### Changed
+
+- Give the cube's face pairs subtle pastel colours, configurable per axis or uniformly.

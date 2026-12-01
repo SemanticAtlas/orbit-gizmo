@@ -219,7 +219,12 @@ export class OrbitGizmo {
     this.canvas.title = compass ? compass.name : hit ? this.hitLabel(hit) : rotation ? (rotation < 0 ? this.labels.rotateLeft : this.labels.rotateRight) : this.labels.help;
     this.canvas.style.cursor = hit || compass || rotation ? 'pointer' : '';
     const style = this.win.getComputedStyle(this.root);
-    const background = style.getPropertyValue('--orbit-gizmo-face').trim() || '#d1d5db';
+    const background = style.getPropertyValue('--orbit-gizmo-face').trim();
+    const faces = {
+      x: style.getPropertyValue('--orbit-gizmo-face-x').trim() || background || 'rgba(147, 174, 164, 0.35)',
+      y: style.getPropertyValue('--orbit-gizmo-face-y').trim() || background || 'rgba(188, 180, 161, 0.35)',
+      z: style.getPropertyValue('--orbit-gizmo-face-z').trim() || background || 'rgba(161, 169, 190, 0.35)',
+    };
     const hover = style.getPropertyValue('--orbit-gizmo-hover').trim() || '#9ca3af';
     const accent = style.getPropertyValue('--orbit-gizmo-accent').trim() || '#7c3aed';
     ctx.strokeStyle = style.color;
@@ -251,7 +256,7 @@ export class OrbitGizmo {
       ctx.beginPath();
       face.points.forEach(([x, y], i) => { if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
       ctx.closePath();
-      ctx.fillStyle = hit?.kind === 'face' && hit.id === face.id ? hover : background;
+      ctx.fillStyle = hit?.kind === 'face' && hit.id === face.id ? hover : face.direction[0] ? faces.x : face.direction[1] ? faces.y : faces.z;
       ctx.fill();
       const area = Math.abs(face.points.reduce((sum, p, i) => {
         const q = face.points[(i + 1) % face.points.length]!;

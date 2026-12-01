@@ -11,7 +11,14 @@ afterEach(() => {
 describe('OrbitGizmo', () => {
   function make() {
     vi.useFakeTimers();
-    const context = new Proxy({} as CanvasRenderingContext2D, { get: () => vi.fn(), set: () => true });
+    const fills: string[] = [];
+    const context = new Proxy({} as CanvasRenderingContext2D, {
+      get: () => vi.fn(),
+      set: (_target, key, value: unknown) => {
+        if (key === 'fillStyle' && typeof value === 'string') fills.push(value);
+        return true;
+      },
+    });
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context);
     const host = document.createElement('div');
     document.body.append(host);
@@ -22,8 +29,24 @@ describe('OrbitGizmo', () => {
     const canvas = host.querySelector('canvas')!;
     vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 200, height: 220 } as DOMRect);
     canvas.setPointerCapture = vi.fn();
-    return { widget, canvas, host, setOrientation, home, set: (value: Orientation) => { orientation = value; } };
+    return { widget, canvas, host, fills, setOrientation, home, set: (value: Orientation) => { orientation = value; } };
   }
+
+  it('distinguishes visible faces with configurable muted colours', () => {
+    const { widget, host, fills, set } = make();
+    set({ yaw: 0.7, pitch: 0.5 });
+    vi.advanceTimersByTime(20);
+    expect(new Set(fills.filter((value) => value.startsWith('rgba('))).size).toBe(3);
+    const root = host.querySelector<HTMLElement>('.orbit-gizmo')!;
+    root.style.setProperty('--orbit-gizmo-face', '#b0b0b0');
+    root.style.setProperty('--orbit-gizmo-face-x', '#abcabc');
+    fills.length = 0;
+    widget.refresh();
+    vi.advanceTimersByTime(20);
+    expect(fills).toContain('#abcabc');
+    expect(fills.filter((value) => value === '#b0b0b0')).toHaveLength(2);
+    widget.dispose();
+  });
 
   it('responds to a face, an edge, a corner, compass and rotation controls', () => {
     const { widget, canvas, setOrientation, set } = make();

@@ -22,4 +22,4 @@ Set `options.labels` to override the accessible instructions, home and rotation 
 
 ## Appearance
 
-The stylesheet uses `--orbit-gizmo-foreground`, `--orbit-gizmo-face`, `--orbit-gizmo-hover` and `--orbit-gizmo-accent`. Set them on the container or an ancestor. The default width is 160 pixels; override `.orbit-gizmo` for another size. The canvas adapts to device pixel ratio.
+The stylesheet uses `--orbit-gizmo-foreground`, `--orbit-gizmo-hover` and `--orbit-gizmo-accent`. Faces use subtle translucent pastel colours by default, so the background and foreground should provide sufficient contrast in either theme. Set `--orbit-gizmo-face-x`, `--orbit-gizmo-face-y` and `--orbit-gizmo-face-z` to customize the opposing face pairs; `--orbit-gizmo-face` overrides all three when an axis-specific colour is not set. Set these on the container or an ancestor and call `refresh()` after a theme change. The default width is 160 pixels; override `.orbit-gizmo` for another size. The canvas adapts to device pixel ratio.

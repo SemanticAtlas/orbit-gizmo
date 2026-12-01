@@ -15,7 +15,7 @@
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
     "./style.css": "./style.css"
   },
-  "files": ["dist", "style.css", "LICENSE", "README.md", "CHANGELOG.md", "docs"],
+  "files": ["dist", "style.css", "LICENSE", "README.md", "CHANGELOG.md", "docs", "examples"],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "prepare": "npm run build",

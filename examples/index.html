@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Gizmo example</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #233a35; background: #e9eee9; }
+    :root.dark { color: #e3ebe5; background: #182924; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 48px; }
+    main { max-width: 700px; margin: auto; }
+    h1 { font-size: 30px; letter-spacing: -.03em; margin: 0 0 8px; }
+    p { margin: 0; line-height: 1.5; opacity: .8; }
+    .panel { margin-top: 28px; min-height: 340px; border: 1px solid #bdcfc2; border-radius: 18px; background: #f8faf7; display: grid; place-items: center; }
+    .dark .panel { background: #273b34; border-color: #50675b; }
+    .orbit-gizmo { width: 250px; --orbit-gizmo-foreground: #233a35; --orbit-gizmo-accent: #32795d; }
+    .dark .orbit-gizmo { --orbit-gizmo-foreground: #e3ebe5; --orbit-gizmo-accent: #a7d6a5; }
+    .orbit-gizmo-home { font-size: 25px; }
+    footer { margin-top: 20px; font-size: 14px; opacity: .75; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Orbit Gizmo</h1>
+    <p>Drag to orbit. Click a face, edge, corner, compass or arrow to change direction.</p>
+    <div class="panel" id="widget"></div>
+    <footer>Orientation widget · <span id="theme"></span> theme</footer>
+  </main>
+  <script type="module">
+    import { OrbitGizmo } from '../dist/index.js';
+    const dark = new URLSearchParams(location.search).get('theme') === 'dark';
+    document.documentElement.classList.toggle('dark', dark);
+    document.querySelector('#theme').textContent = dark ? 'Dark' : 'Light';
+    let orientation = { yaw: 0.65, pitch: 0.5 };
+    const gizmo = new OrbitGizmo(document.querySelector('#widget'), {
+      getOrientation: () => orientation,
+      setOrientation: value => { orientation = value; gizmo.refresh(); },
+      home: () => { orientation = { yaw: 0.65, pitch: 0.5 }; gizmo.refresh(); },
+    });
+  </script>
+</body>
+</html>

@@ -2,6 +2,12 @@
 
 A framework-independent 3D orbit navigation widget. It uses a canvas for an interactive orientation cube, a compass and rotation arrows; the host owns the camera and rendering.
 
+| Light theme | Dark theme |
+| --- | --- |
+| ![Orbit Gizmo in a light theme](docs/screenshots/light.png) | ![Orbit Gizmo in a dark theme](docs/screenshots/dark.png) |
+
+These are captures of the [interactive example](examples/index.html). Run `npm run build` first, then serve the repository directory over HTTP and open `examples/` (append `?theme=dark` for the dark theme).
+
 ```ts
 import { OrbitGizmo } from '@semanticatlas/orbit-gizmo';
 import '@semanticatlas/orbit-gizmo/style.css';
