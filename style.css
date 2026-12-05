@@ -1,0 +1,30 @@
+.orbit-gizmo {
+  position: relative;
+  width: 160px;
+  color: var(--orbit-gizmo-foreground, #374151);
+}
+
+.orbit-gizmo canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 200 / 220;
+  touch-action: none;
+}
+
+.orbit-gizmo canvas:focus-visible,
+.orbit-gizmo-home:focus-visible {
+  outline: 2px solid var(--orbit-gizmo-accent, #7c3aed);
+  outline-offset: 2px;
+}
+
+.orbit-gizmo-home {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 20px;
+}
