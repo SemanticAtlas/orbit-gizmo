@@ -8,6 +8,16 @@ A framework-independent 3D orbit navigation widget. It uses a canvas for an inte
 
 These are captures of the [interactive example](examples/index.html). Run `npm run build` first, then serve the repository directory over HTTP and open `examples/` (append `?theme=dark` for the dark theme).
 
+## Install
+
+Depend on a distribution tag, which holds the built package (nothing is built at install):
+
+```json
+"@semanticatlas/orbit-gizmo": "github:SemanticAtlas/orbit-gizmo#orbit-gizmo-dist-v0.1.0"
+```
+
+Maintainers create the tag with `just dist` (it commits the build on the `dist` branch), then push the branch and the tag.
+
 ## Navigation variants
 
 Choose `variant: 'cube'` (default), `'axes'` or `'sphere'`. The axes and sphere have clickable axis markers, and all variants support dragging, compass, rotation arrows, keyboard and home.
